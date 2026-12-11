@@ -101,6 +101,7 @@ dialog .in{padding:18px}
     <button onclick="shiftDay(-1)">التالي ‹</button>
   </div>
   <div class="list" id="timeline"></div>
+  <div id="exams"></div>
 </section>
 
 <!-- المهام -->
@@ -203,7 +204,7 @@ dialog .in{padding:18px}
   <div id="tDaysWrap"><label>الأيام</label><div class="days" id="tDays"></div></div>
   <div id="tDateWrap" style="display:none"><label>التاريخ</label><input type="date" id="tDate"></div>
   <label>نبهني قبلها بـ</label>
-  <select id="tRemind"><option value="-1">بدون تنبيه</option><option value="0">بوقتها</option><option value="5">٥ دقايق</option><option value="10">١٠ دقايق</option><option value="15">ربع ساعة</option><option value="30">نص ساعة</option><option value="60">ساعة</option></select>
+  <select id="tRemind"><option value="-1">بدون تنبيه</option><option value="0">بوقتها</option><option value="5">٥ دقايق</option><option value="10">١٠ دقايق</option><option value="15">ربع ساعة</option><option value="30">نص ساعة</option><option value="60">ساعة</option><option value="120">ساعتين</option><option value="1440">يوم قبل</option><option value="2880">يومين قبل</option><option value="10080">أسبوع قبل</option></select>
   <label>ملاحظة (اختياري)</label><input id="tNote">
   <button class="btn" type="submit">حفظ</button>
   <button class="btn danger" type="button" id="tDel" onclick="delTask()">حذف المهمة</button>
@@ -217,7 +218,8 @@ dialog .in{padding:18px}
 <script>
 // ---------- بيانات ----------
 const CATS = {
-  study:{n:"دراسة",c:"var(--study)",e:"📚"}, work:{n:"شغل",c:"var(--work)",e:"💼"},
+  lecture:{n:"محاضرة",c:"#2b7a9e",e:"🎓"}, exam:{n:"امتحان",c:"#c0392b",e:"📝"},
+  study:{n:"دراسة",c:"var(--study)",e:"📚"}, reading:{n:"قراءة",c:"#8a6d3b",e:"📖"}, work:{n:"شغل",c:"var(--work)",e:"💼"},
   food:{n:"أكل",c:"var(--food)",e:"🍽️"}, sleep:{n:"نوم",c:"var(--sleep)",e:"😴"},
   sport:{n:"رياضة",c:"#2f8f83",e:"🏃"}, other:{n:"غير",c:"var(--other)",e:"📌"}
 };
@@ -325,7 +327,18 @@ function renderToday(){
   }
   if (!ev.some(e=>e.kind==="task")) html += `<div class="empty">ما في مهام بهاليوم. روح على «المهام» وضيف جدولك ✍️</div>`;
   $("timeline").innerHTML = html;
-  renderNext();
+  renderNext(); renderExams();
+}
+function renderExams(){
+  const today = ymd(new Date());
+  const ex = TASKS.filter(t=>t.cat==="exam" && t.repeat==="once" && t.date>=today).sort((a,b)=>(a.date+a.start)<(b.date+b.start)?-1:1);
+  if(!ex.length){ $("exams").innerHTML=""; return; }
+  $("exams").innerHTML = `<h2>📝 امتحاناتي الجاية</h2><div class="list">` + ex.map(t=>{
+    const d = atTime(new Date(t.date+"T00:00"), t.start);
+    const days = Math.round((startOfDay(d)-startOfDay(new Date()))/86400000);
+    const left = days===0?"اليوم":days===1?"بكرا":`بعد ${days} يوم`;
+    return `<div class="item" onclick="openTask('${t.id}')"><div class="time">${left}</div><div class="bar" style="background:#c0392b"></div><div class="body"><div class="t">${esc(t.title)}</div><div class="m">${d.toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"})} · ${hm(d)}</div></div></div>`;
+  }).join("") + `</div>`;
 }
 function toggleDone(key,id){
   const a = DONE[key]||(DONE[key]=[]);
