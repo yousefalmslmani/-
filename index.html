@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="إنجاز">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>إنجاز</title>
+<style>
+:root{
+  --bg:#f5f1e8; --card:#fffdf8; --ink:#1d2b2b; --muted:#6b7775; --line:#e6dfd0;
+  --brand:#0f3d3e; --gold:#c9a043; --ok:#2e7d5b;
+  --study:#3b6fb6; --work:#7a4fb0; --food:#d27a2c; --sleep:#4a5a8a; --other:#5f7d6d; --prayer:#0f3d3e; --dhikr:#b08a2e;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1716; --card:#15211f; --ink:#ece7da; --muted:#93a19d; --line:#24332f; --brand:#7fc4b8; --gold:#e3c36e; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Arabic","Geeza Pro",system-ui,sans-serif;font-size:16px}
+body{padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+header{padding:14px 18px 6px}
+header h1{margin:0;font-size:26px;letter-spacing:-.3px}
+header .sub{color:var(--muted);font-size:14px;margin-top:2px}
+.next{margin:10px 14px;padding:14px 16px;border-radius:18px;background:var(--brand);color:#fff;display:flex;justify-content:space-between;align-items:center}
+@media (prefers-color-scheme: dark){ .next{color:#0d1716} }
+.next .lbl{font-size:13px;opacity:.8}
+.next .ttl{font-size:19px;font-weight:700;margin-top:2px}
+.next .cd{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.daynav{display:flex;align-items:center;justify-content:space-between;margin:6px 14px}
+.daynav button{background:none;border:0;color:var(--brand);font-size:15px;padding:8px}
+.daynav .d{font-weight:600}
+.list{margin:0 14px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.item .time{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px}
+.item .time small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.item .bar{width:4px;align-self:stretch;border-radius:4px}
+.item .body{flex:1;min-width:0}
+.item .t{font-weight:600}
+.item .m{color:var(--muted);font-size:13px}
+.item.past{opacity:.55}
+.item.now{outline:2px solid var(--gold)}
+.item.done .t{text-decoration:line-through;opacity:.6}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:none;flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;color:#fff;margin-inline-start:6px;vertical-align:2px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{flex:1;background:none;border:0;padding:9px 0 7px;color:var(--muted);font-size:11px;font-family:inherit}
+nav.tabs button span{display:block;font-size:21px;margin-bottom:1px}
+nav.tabs button.on{color:var(--brand);font-weight:700}
+section{display:none} section.on{display:block}
+h2{font-size:20px;margin:16px 18px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 14px 12px}
+.btn{display:block;width:100%;border:0;border-radius:13px;padding:13px;font-size:16px;font-weight:600;font-family:inherit;background:var(--brand);color:#fff;margin-top:8px}
+@media (prefers-color-scheme: dark){ .btn{color:#0d1716} }
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.danger{background:#b3402e;color:#fff}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.days{display:flex;gap:5px;flex-wrap:wrap}
+.days button{flex:1;min-width:38px;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.days button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.dhikrBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 14px 14px}
+.dhikrBtns button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 6px;font:inherit;font-weight:600;color:var(--ink)}
+.dhikrBtns button span{display:block;font-size:26px;margin-bottom:4px}
+.dhikr{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 14px 10px;padding:16px;font-size:21px;line-height:2;white-space:pre-line;font-family:"Geeza Pro","SF Arabic",serif}
+.dhikr .n{font-size:13px;color:var(--gold);font-family:-apple-system,system-ui;font-weight:700}
+.dhikr .cnt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:-apple-system,system-ui;font-size:14px;color:var(--muted)}
+.dhikr .cnt b{font-size:22px;color:var(--brand);min-width:60px;text-align:center;border:2px solid var(--brand);border-radius:30px;padding:4px 12px}
+.dhikr.fin{opacity:.45}
+.dhikr.fin .cnt b{border-color:var(--ok);color:var(--ok)}
+.empty{text-align:center;color:var(--muted);padding:24px}
+dialog{border:0;border-radius:20px;padding:0;width:min(94vw,480px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog .in{padding:18px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.pt{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.pt:last-child{border:0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="hello">إنجاز</h1>
+  <div class="sub" id="dates"></div>
+</header>
+
+<!-- اليوم -->
+<section id="s-today" class="on">
+  <div class="next" id="next"></div>
+  <div class="daynav">
+    <button onclick="shiftDay(1)">› اليوم السابق</button>
+    <div class="d" id="dayLabel"></div>
+    <button onclick="shiftDay(-1)">التالي ‹</button>
+  </div>
+  <div class="list" id="timeline"></div>
+</section>
+
+<!-- المهام -->
+<section id="s-tasks">
+  <h2>جدولي ومهامي</h2>
+  <div class="card" style="padding:4px 14px"><p class="muted">هون بتضيف كل شي بيومك: دراسة، شغل، أكل، نوم، رياضة… كل مهمة إلها وقت، وبتختار أي أيام بتتكرر، أو تخليها لمرة وحدة.</p></div>
+  <div class="list" id="taskList"></div>
+  <div style="margin:0 14px"><button class="btn" onclick="openTask()">+ إضافة مهمة</button></div>
+</section>
+
+<!-- الأذكار -->
+<section id="s-adhkar">
+  <h2>الأذكار</h2>
+  <div class="dhikrBtns">
+    <button onclick="showAdhkar('morning')"><span>🌅</span>الصباح</button>
+    <button onclick="showAdhkar('evening')"><span>🌇</span>المساء</button>
+    <button onclick="showAdhkar('sleep')"><span>🌙</span>النوم</button>
+  </div>
+  <div id="adhkarView"></div>
+</section>
+
+<!-- الإعدادات -->
+<section id="s-settings">
+  <h2>التنبيهات</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0">التنبيهات بتنضاف على <b>تقويم الآيفون</b>، فبتوصلك بوقتها حتى لو التطبيق مسكّر أو ما في نت. كل ما تغيّر جدولك، أو كل شهر، اكبس الزر مرة تانية.</p>
+    <label>كم يوم لقدّام؟</label>
+    <select id="icsDays"><option value="14">أسبوعين</option><option value="30" selected>شهر</option><option value="60">شهرين</option></select>
+    <button class="btn" onclick="exportICS()">📅 أضف التنبيهات على التقويم</button>
+    <p class="muted">بعد الكبس بيطلعلك ملف، اختار <b>Add All / إضافة الكل</b>. أنصحك تعمل بالتقويم تقويم جديد اسمه «إنجاز» وتختاره، فإذا بدك تحدّث التنبيهات بتمسحه وبتضيفهن من جديد بدون تكرار.</p>
+  </div>
+
+  <h2>شو بدك ينبهك</h2>
+  <div class="card">
+    <label><input type="checkbox" id="aPrayer" style="width:auto"> مواقيت الصلاة</label>
+    <div class="row">
+      <div><label>قبل الأذان بـ (دقيقة)</label><input type="number" id="prayerBefore" min="0" max="60"></div>
+    </div>
+    <label><input type="checkbox" id="aMorning" style="width:auto"> أذكار الصباح</label>
+    <label>بعد الفجر بـ (دقيقة)</label><input type="number" id="morningAfter" min="0" max="240">
+    <label><input type="checkbox" id="aEvening" style="width:auto"> أذكار المساء</label>
+    <label>بعد العصر بـ (دقيقة)</label><input type="number" id="eveningAfter" min="0" max="240">
+    <label><input type="checkbox" id="aSleep" style="width:auto"> أذكار النوم</label>
+    <label>قبل وقت النوم بـ (دقيقة)</label><input type="number" id="sleepBefore" min="0" max="120">
+    <label>وقت النوم (إذا ما في مهمة «نوم» بجدولك)</label><input type="time" id="sleepTime">
+    <label><input type="checkbox" id="aTasks" style="width:auto"> مهامي</label>
+    <button class="btn ghost" onclick="saveSettings()">حفظ</button>
+  </div>
+
+  <h2>مواقيت الصلاة</h2>
+  <div class="card">
+    <div id="ptToday"></div>
+    <label>الموقع</label>
+    <input id="locName">
+    <div class="row">
+      <div><label>خط العرض</label><input id="lat" inputmode="decimal"></div>
+      <div><label>خط الطول</label><input id="lng" inputmode="decimal"></div>
+    </div>
+    <button class="btn ghost" onclick="useGPS()">📍 استعمل موقعي الحالي</button>
+    <label>طريقة الحساب</label>
+    <select id="method">
+      <option value="NorthAmerica">ISNA أمريكا الشمالية</option>
+      <option value="MuslimWorldLeague">رابطة العالم الإسلامي</option>
+      <option value="UmmAlQura">أم القرى</option>
+      <option value="Egyptian">الهيئة المصرية</option>
+      <option value="Turkey">ديانت التركية</option>
+    </select>
+    <label>المذهب (للعصر)</label>
+    <select id="madhab"><option value="Shafi">الجمهور (شافعي/مالكي/حنبلي)</option><option value="Hanafi">حنفي</option></select>
+    <button class="btn ghost" onclick="saveSettings()">حفظ</button>
+  </div>
+
+  <h2>نسخة احتياطية</h2>
+  <div class="card">
+    <p class="muted" style="margin-top:0">كل بياناتك محفوظة على جوالك بس. إذا بدك تنقلها للآيباد، صدّرها من هون واستوردها هناك.</p>
+    <button class="btn ghost" onclick="backup()">تصدير البيانات</button>
+    <button class="btn ghost" onclick="document.getElementById('restoreFile').click()">استيراد البيانات</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(this)">
+  </div>
+</section>
+
+<nav class="tabs">
+  <button class="on" data-s="today"><span>🗓️</span>اليوم</button>
+  <button data-s="tasks"><span>✅</span>المهام</button>
+  <button data-s="adhkar"><span>📿</span>الأذكار</button>
+  <button data-s="settings"><span>⚙️</span>الإعدادات</button>
+</nav>
+
+<dialog id="taskDlg"><form class="in" method="dialog" onsubmit="return saveTask(event)">
+  <h3 style="margin:0 0 6px" id="taskDlgTitle">مهمة جديدة</h3>
+  <label>شو المهمة؟</label><input id="tTitle" required placeholder="مثلاً: دراسة رياضيات">
+  <label>النوع</label>
+  <select id="tCat"></select>
+  <div class="row">
+    <div><label>من</label><input type="time" id="tStart" required></div>
+    <div><label>لـ</label><input type="time" id="tEnd"></div>
+  </div>
+  <label>بتتكرر</label>
+  <select id="tRepeat" onchange="repeatUI()"><option value="days">بأيام محددة</option><option value="once">مرة وحدة</option></select>
+  <div id="tDaysWrap"><label>الأيام</label><div class="days" id="tDays"></div></div>
+  <div id="tDateWrap" style="display:none"><label>التاريخ</label><input type="date" id="tDate"></div>
+  <label>نبهني قبلها بـ</label>
+  <select id="tRemind"><option value="-1">بدون تنبيه</option><option value="0">بوقتها</option><option value="5">٥ دقايق</option><option value="10">١٠ دقايق</option><option value="15">ربع ساعة</option><option value="30">نص ساعة</option><option value="60">ساعة</option></select>
+  <label>ملاحظة (اختياري)</label><input id="tNote">
+  <button class="btn" type="submit">حفظ</button>
+  <button class="btn danger" type="button" id="tDel" onclick="delTask()">حذف المهمة</button>
+  <button class="btn ghost" type="button" onclick="taskDlg.close()">إلغاء</button>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="adhan.js"></script>
+<script src="adhkar.js"></script>
+<script>
+// ---------- بيانات ----------
+const CATS = {
+  study:{n:"دراسة",c:"var(--study)",e:"📚"}, work:{n:"شغل",c:"var(--work)",e:"💼"},
+  food:{n:"أكل",c:"var(--food)",e:"🍽️"}, sleep:{n:"نوم",c:"var(--sleep)",e:"😴"},
+  sport:{n:"رياضة",c:"#2f8f83",e:"🏃"}, other:{n:"غير",c:"var(--other)",e:"📌"}
+};
+const DAYN = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+const PRAYERS = [["fajr","الفجر"],["sunrise","الشروق"],["dhuhr","الظهر"],["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]];
+const DEF_SETTINGS = {
+  lat:21.4225, lng:39.8262, locName:"مكة المكرمة (غيّرها لموقعك)",
+  method:"NorthAmerica", madhab:"Shafi",
+  aPrayer:true, prayerBefore:0, aMorning:true, morningAfter:20, aEvening:true, eveningAfter:15,
+  aSleep:true, sleepBefore:10, sleepTime:"23:00", aTasks:true
+};
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem("injaz."+k); return v?JSON.parse(v):d }catch(e){ return d } },
+  set(k,v){ localStorage.setItem("injaz."+k, JSON.stringify(v)) }
+};
+let S = Object.assign({}, DEF_SETTINGS, store.get("settings",{}));
+let TASKS = store.get("tasks", null);
+if (TASKS === null) { TASKS = (window.SEED_TASKS||[]); store.set("tasks",TASKS); }
+let DONE = store.get("done", {});
+let dayOffset = 0;
+// رابط الإعداد: #setup=<base64url JSON {settings,tasks}>
+(function(){
+  const m = location.hash.match(/^#setup=(.+)$/); if(!m) return;
+  try{
+    const b64 = m[1].replace(/-/g,"+").replace(/_/g,"/");
+    const json = new TextDecoder().decode(Uint8Array.from(atob(b64), c=>c.charCodeAt(0)));
+    const d = JSON.parse(json);
+    const applied = store.get("setups",[]); if (d.sid && applied.includes(d.sid)) return;
+    if (d.sid){ applied.push(d.sid); store.set("setups",applied); }
+    if (d.settings){ S = Object.assign({}, S, d.settings); store.set("settings",S); }
+    if (d.tasks){ const ids = new Set(TASKS.map(t=>t.id)); for (const t of d.tasks) if(!ids.has(t.id)) TASKS.push(t); store.set("tasks",TASKS); }
+    window.__setupDone = true;
+  }catch(e){ console.log("setup failed", e); }
+})();
+
+// ---------- أدوات ----------
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm = d => d.toLocaleTimeString("ar", {hour:"numeric", minute:"2-digit", numberingSystem:"latn"});
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addMin = (d,m) => new Date(d.getTime()+m*60000);
+const atTime = (day, t) => { const [h,m]=t.split(":").map(Number); return new Date(day.getFullYear(),day.getMonth(),day.getDate(),h,m); };
+const uid = () => Math.random().toString(36).slice(2,10);
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),2200); }
+const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- مواقيت الصلاة ----------
+function prayerTimes(day){
+  const coords = new adhan.Coordinates(+S.lat, +S.lng);
+  const p = adhan.CalculationMethod[S.method]();
+  p.madhab = S.madhab==="Hanafi" ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
+  p.highLatitudeRule = adhan.HighLatitudeRule.recommended(coords);
+  return new adhan.PrayerTimes(coords, day, p);
+}
+
+// ---------- أحداث يوم معيّن ----------
+function tasksOn(day){
+  const key = ymd(day), dow = day.getDay();
+  return TASKS.filter(t => t.repeat==="once" ? t.date===key : (t.days||[]).includes(dow));
+}
+function sleepTimeOn(day){
+  const s = tasksOn(day).filter(t=>t.cat==="sleep").sort((a,b)=>a.start<b.start?1:-1)[0];
+  return atTime(day, s ? s.start : S.sleepTime);
+}
+function eventsOn(day){
+  const ev = [];
+  const pt = prayerTimes(day);
+  for (const [k,n] of PRAYERS) ev.push({kind:"prayer", id:"p-"+k, title: (k==="dhuhr"&&day.getDay()===5)?"الجمعة":n, start: pt[k], info: k==="sunrise"});
+  if (S.aMorning) ev.push({kind:"dhikr", id:"d-morning", title:"أذكار الصباح", start:addMin(pt.fajr, +S.morningAfter), dk:"morning"});
+  if (S.aEvening) ev.push({kind:"dhikr", id:"d-evening", title:"أذكار المساء", start:addMin(pt.asr, +S.eveningAfter), dk:"evening"});
+  if (S.aSleep) ev.push({kind:"dhikr", id:"d-sleep", title:"أذكار النوم", start:addMin(sleepTimeOn(day), -S.sleepBefore), dk:"sleep"});
+  for (const t of tasksOn(day)) {
+    const s = atTime(day,t.start); let e = t.end ? atTime(day,t.end) : null;
+    if (e && e<=s) e = addMin(e, 1440);
+    ev.push({kind:"task", id:t.id, title:t.title, start:s, end:e, cat:t.cat, note:t.note, remind:t.remind});
+  }
+  return ev.sort((a,b)=>a.start-b.start);
+}
+
+// ---------- واجهة اليوم ----------
+function renderToday(){
+  const now = new Date();
+  const day = startOfDay(addMin(now, -dayOffset*1440)); // dayOffset موجب = لورا
+  const key = ymd(day);
+  $("dayLabel").textContent = dayOffset===0 ? "اليوم" : day.toLocaleDateString("ar",{weekday:"long", day:"numeric", month:"long"});
+  const ev = eventsOn(day);
+  const done = DONE[key]||[];
+  let html = "";
+  for (const e of ev){
+    const end = e.end || addMin(e.start, e.kind==="prayer"?20:15);
+    const past = end < now, isNow = e.start<=now && now<end;
+    let color = e.kind==="prayer" ? "var(--prayer)" : e.kind==="dhikr" ? "var(--dhikr)" : CATS[e.cat]?.c;
+    let meta = "", right = "";
+    if (e.kind==="prayer") meta = e.info ? "شروق الشمس" : "🕌 صلاة";
+    if (e.kind==="dhikr") { meta = "📿 اكبس لتقرأ"; }
+    if (e.kind==="task") { const c=CATS[e.cat]||CATS.other; meta = `${c.e} ${c.n}` + (e.end?` · لـ ${hm(e.end)}`:"") + (e.note?` · ${esc(e.note)}`:""); }
+    const checkable = e.kind==="task" || (e.kind==="prayer" && !e.info) || e.kind==="dhikr";
+    const isDone = done.includes(e.id);
+    if (checkable) right = `<button class="chk ${isDone?"on":""}" onclick="event.stopPropagation();toggleDone('${key}','${e.id}')">${isDone?"✓":""}</button>`;
+    const click = e.kind==="dhikr" ? `onclick="go('adhkar');showAdhkar('${e.dk}')"` : e.kind==="task" ? `onclick="openTask('${e.id}')"` : "";
+    html += `<div class="item ${past&&dayOffset===0?"past":""} ${isNow&&dayOffset===0?"now":""} ${isDone?"done":""}" ${click}>
+      <div class="time">${hm(e.start)}</div><div class="bar" style="background:${color}"></div>
+      <div class="body"><div class="t">${esc(e.title)}</div><div class="m">${meta}</div></div>${right}</div>`;
+  }
+  if (!ev.some(e=>e.kind==="task")) html += `<div class="empty">ما في مهام بهاليوم. روح على «المهام» وضيف جدولك ✍️</div>`;
+  $("timeline").innerHTML = html;
+  renderNext();
+}
+function toggleDone(key,id){
+  const a = DONE[key]||(DONE[key]=[]);
+  const i = a.indexOf(id); i>=0 ? a.splice(i,1) : a.push(id);
+  // نظّف الأيام القديمة
+  const cutoff = ymd(addMin(new Date(), -60*1440));
+  for (const k of Object.keys(DONE)) if (k<cutoff) delete DONE[k];
+  store.set("done",DONE); renderToday();
+}
+function shiftDay(n){ dayOffset+=n; renderToday(); }
+function renderNext(){
+  const now = new Date();
+  let all = [...eventsOn(startOfDay(now)), ...eventsOn(startOfDay(addMin(now,1440)))].filter(e=>e.start>now && !e.info);
+  const n = all[0]; if(!n){ $("next").innerHTML=""; return; }
+  const diff = Math.max(0, Math.round((n.start-now)/60000));
+  const h = Math.floor(diff/60), m = diff%60;
+  $("next").innerHTML = `<div><div class="lbl">الجاي، باقي له</div><div class="ttl">${esc(n.title)} · ${hm(n.start)}</div></div><div class="cd" dir="ltr">${h}:${pad(m)}</div>`;
+}
+function renderHeader(){
+  const d = new Date();
+  const hr = d.getHours();
+  $("hello").textContent = hr<12 ? "صباح الخير ☀️" : hr<18 ? "مساء الخير 🌤️" : "مساء النور 🌙";
+  let hijri = "";
+  try { hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}).format(d); } catch(e){}
+  $("dates").textContent = d.toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"}) + (hijri?" · "+hijri:"");
+}
+
+// ---------- المهام ----------
+function renderTasks(){
+  const sorted = [...TASKS].sort((a,b)=>a.start<b.start?-1:1);
+  if (!sorted.length){ $("taskList").innerHTML = `<div class="empty">لسا ما ضفت ولا مهمة</div>`; return; }
+  $("taskList").innerHTML = sorted.map(t=>{
+    const c = CATS[t.cat]||CATS.other;
+    const when = t.repeat==="once" ? t.date : (t.days.length===7 ? "كل يوم" : t.days.map(i=>DAYN[i]).join("، "));
+    return `<div class="item" onclick="openTask('${t.id}')"><div class="time">${t.start}${t.end?`<small>${t.end}</small>`:""}</div>
+      <div class="bar" style="background:${c.c}"></div><div class="body"><div class="t">${esc(t.title)}<span class="tag" style="background:${c.c}">${c.n}</span></div><div class="m">${when}${t.remind>=0?" · 🔔":""}</div></div></div>`;
+  }).join("");
+}
+let editing = null, selDays = [];
+function openTask(id){
+  editing = id ? TASKS.find(t=>t.id===id) : null;
+  const t = editing || {title:"",cat:"study",start:"",end:"",repeat:"days",days:[0,1,2,3,4,5,6],date:ymd(new Date()),remind:10,note:""};
+  $("taskDlgTitle").textContent = editing ? "تعديل المهمة" : "مهمة جديدة";
+  $("tTitle").value=t.title; $("tCat").value=t.cat; $("tStart").value=t.start; $("tEnd").value=t.end||"";
+  $("tRepeat").value=t.repeat; $("tDate").value=t.date||ymd(new Date()); $("tRemind").value=String(t.remind); $("tNote").value=t.note||"";
+  selDays=[...(t.days||[])]; drawDays(); repeatUI();
+  $("tDel").style.display = editing ? "block" : "none";
+  taskDlg.showModal();
+}
+function drawDays(){
+  $("tDays").innerHTML = DAYN.map((n,i)=>`<button type="button" class="${selDays.includes(i)?"on":""}" onclick="selDays.includes(${i})?selDays.splice(selDays.indexOf(${i}),1):selDays.push(${i});drawDays()">${n}</button>`).join("");
+}
+function repeatUI(){ const once=$("tRepeat").value==="once"; $("tDaysWrap").style.display=once?"none":"block"; $("tDateWrap").style.display=once?"block":"none"; }
+function saveTask(e){
+  e.preventDefault();
+  const t = {
+    id: editing?.id || uid(), title:$("tTitle").value.trim(), cat:$("tCat").value, start:$("tStart").value, end:$("tEnd").value,
+    repeat:$("tRepeat").value, days:[...selDays].sort(), date:$("tDate").value, remind:+$("tRemind").value, note:$("tNote").value.trim()
+  };
+  if (t.repeat==="days" && !t.days.length){ toast("اختار يوم واحد عالأقل"); return false; }
+  if (editing) Object.assign(editing,t); else TASKS.push(t);
+  store.set("tasks",TASKS); taskDlg.close(); renderTasks(); renderToday(); toast("انحفظت ✓ (حدّث التنبيهات من الإعدادات)");
+  return false;
+}
+function delTask(){
+  if (!editing) return;
+  TASKS = TASKS.filter(t=>t.id!==editing.id); store.set("tasks",TASKS);
+  taskDlg.close(); renderTasks(); renderToday(); toast("انحذفت");
+}
+
+// ---------- الأذكار ----------
+let adhkarCount = {};
+function showAdhkar(k){
+  const a = ADHKAR[k]; adhkarCount = {};
+  $("adhkarView").innerHTML = `<h2>${a.title}</h2>` + a.items.map((x,i)=>`<div class="dhikr" id="dh${i}" onclick="tapDhikr(${i},${x.c})">${x.n?`<div class="n">${x.n}</div>`:""}${esc(x.t)}
+    <div class="cnt"><span>${x.c>1?`${x.c} مرات · اكبس عالنص للعدّ`:"مرة وحدة · اكبس لما تخلص"}</span><b id="c${i}">0/${x.c}</b></div></div>`).join("") + `<div style="height:10px"></div>`;
+  $("adhkarView").scrollIntoView({behavior:"smooth"});
+}
+function tapDhikr(i,c){
+  const v = Math.min(c,(adhkarCount[i]||0)+1); adhkarCount[i]=v;
+  $("c"+i).textContent = `${v}/${c}`;
+  if (navigator.vibrate) navigator.vibrate(15);
+  if (v===c){ const el=$("dh"+i); el.classList.add("fin"); const nx=$("dh"+(i+1)); if(nx) setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"start"}),250); }
+}
+
+// ---------- الإعدادات ----------
+const SET_FIELDS = ["lat","lng","locName","method","madhab","prayerBefore","morningAfter","eveningAfter","sleepBefore","sleepTime"];
+const SET_CHECKS = ["aPrayer","aMorning","aEvening","aSleep","aTasks"];
+function loadSettingsUI(){
+  for (const f of SET_FIELDS) $(f).value = S[f];
+  for (const f of SET_CHECKS) $(f).checked = !!S[f];
+  const pt = prayerTimes(startOfDay(new Date()));
+  $("ptToday").innerHTML = `<div class="muted" style="margin-bottom:4px">مواقيت اليوم:</div>` + PRAYERS.map(([k,n])=>`<div class="pt"><span>${n}</span><b>${hm(pt[k])}</b></div>`).join("");
+}
+function saveSettings(){
+  for (const f of SET_FIELDS) S[f] = $(f).value;
+  for (const f of SET_CHECKS) S[f] = $(f).checked;
+  for (const f of ["lat","lng","prayerBefore","morningAfter","eveningAfter","sleepBefore"]) S[f] = +S[f];
+  store.set("settings",S); loadSettingsUI(); renderToday(); toast("انحفظت الإعدادات ✓");
+}
+function useGPS(){
+  if (!navigator.geolocation) return toast("الموقع مش متاح");
+  navigator.geolocation.getCurrentPosition(p=>{
+    $("lat").value = p.coords.latitude.toFixed(4); $("lng").value = p.coords.longitude.toFixed(4); $("locName").value="موقعي الحالي";
+    saveSettings();
+  }, ()=>toast("ما قدرت آخد الموقع، اسمح للتطبيق من الإعدادات"));
+}
+
+// ---------- ملف التقويم (ICS) ----------
+function icsDate(d){ return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""); }
+function icsEsc(s){ return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+function fold(line){
+  const enc = new TextEncoder(); const out=[]; let cur="", len=0;
+  for (const ch of line){ const b=enc.encode(ch).length; if (len+b>73){ out.push(cur); cur=" "; len=1; } cur+=ch; len+=b; }
+  out.push(cur); return out.join("\r\n");
+}
+function vevent(uidStr, title, start, durMin, alarmBefore, desc){
+  const L = ["BEGIN:VEVENT", "UID:"+uidStr+"@injaz", "DTSTAMP:"+icsDate(new Date()), "DTSTART:"+icsDate(start),
+    "DTEND:"+icsDate(addMin(start, Math.max(5,durMin))), "SUMMARY:"+icsEsc(title)];
+  if (desc) L.push("DESCRIPTION:"+icsEsc(desc));
+  if (alarmBefore>=0) L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(title),"TRIGGER:-PT"+alarmBefore+"M","END:VALARM");
+  L.push("END:VEVENT"); return L;
+}
+function buildICS(nDays){
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Injaz//AR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:إنجاز"];
+  const today = startOfDay(new Date()); let count=0;
+  for (let i=0;i<nDays;i++){
+    const day = startOfDay(addMin(today, i*1440+60)); const key = ymd(day);
+    for (const e of eventsOn(day)){
+      if (e.info) continue;
+      if (e.kind==="prayer" && S.aPrayer){ L.push(...vevent(`${key}-${e.id}`, `🕌 ${e.title}`, e.start, 15, +S.prayerBefore, "حان وقت صلاة "+e.title)); count++; }
+      if (e.kind==="dhikr"){ L.push(...vevent(`${key}-${e.id}`, `📿 ${e.title}`, e.start, 15, 0, "افتح تطبيق إنجاز واقرأ "+e.title)); count++; }
+      if (e.kind==="task" && S.aTasks){
+        const c = CATS[e.cat]||CATS.other;
+        const dur = e.end ? Math.round((e.end-e.start)/60000) : 30;
+        L.push(...vevent(`${key}-${e.id}`, `${c.e} ${e.title}`, e.start, dur, e.remind, e.note||"")); count++;
+      }
+    }
+  }
+  L.push("END:VCALENDAR");
+  return {text: L.map(fold).join("\r\n")+"\r\n", count};
+}
+async function exportICS(){
+  const {text,count} = buildICS(+$("icsDays").value);
+  const file = new File([text], "injaz.ics", {type:"text/calendar"});
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a"); a.href=url; a.download="injaz.ics"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 60000);
+  toast(`جهّزت ${count} تنبيه 📅`);
+}
+
+// ---------- نسخ احتياطي ----------
+function backup(){
+  const data = JSON.stringify({settings:S,tasks:TASKS,done:DONE,v:1},null,1);
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download="injaz-backup.json"; a.click();
+}
+function restore(inp){
+  const f = inp.files[0]; if(!f) return;
+  f.text().then(t=>{ const d=JSON.parse(t); S=Object.assign({},DEF_SETTINGS,d.settings||{}); TASKS=d.tasks||[]; DONE=d.done||{};
+    store.set("settings",S); store.set("tasks",TASKS); store.set("done",DONE); init(); toast("رجعت البيانات ✓"); }).catch(()=>toast("الملف مش صحيح"));
+}
+
+// ---------- تنقّل ----------
+function go(s){
+  document.querySelectorAll("section").forEach(x=>x.classList.toggle("on", x.id==="s-"+s));
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on", b.dataset.s===s));
+  if (s==="settings") loadSettingsUI();
+  if (s==="tasks") renderTasks();
+  if (s==="today") renderToday();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.s));
+$("tCat").innerHTML = Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.e} ${v.n}</option>`).join("");
+
+function init(){ renderHeader(); renderToday(); renderTasks(); }
+init();
+if (window.__setupDone) setTimeout(()=>toast("تم تجهيز جدولك ✓"),300);
+setInterval(()=>{ renderHeader(); if($("s-today").classList.contains("on")) renderToday(); }, 30000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ renderHeader(); renderToday(); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
