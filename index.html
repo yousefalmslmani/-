@@ -250,7 +250,9 @@ let dayOffset = 0;
     const applied = store.get("setups",[]); if (d.sid && applied.includes(d.sid)) return;
     if (d.sid){ applied.push(d.sid); store.set("setups",applied); }
     if (d.settings){ S = Object.assign({}, S, d.settings); store.set("settings",S); }
-    if (d.tasks){ const ids = new Set(TASKS.map(t=>t.id)); for (const t of d.tasks) if(!ids.has(t.id)) TASKS.push(t); store.set("tasks",TASKS); }
+    if (d.tasks){ for (const t of d.tasks){ const i = TASKS.findIndex(x=>x.id===t.id); if (i>=0) TASKS[i]=t; else TASKS.push(t); } }
+    if (d.remove){ TASKS = TASKS.filter(t=>!d.remove.includes(t.id)); }
+    store.set("tasks",TASKS);
     window.__setupDone = true;
   }catch(e){ console.log("setup failed", e); }
 })();
