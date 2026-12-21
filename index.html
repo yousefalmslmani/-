@@ -73,6 +73,7 @@ input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;b
 .dhikr .n{font-size:13px;color:var(--gold);font-family:-apple-system,system-ui;font-weight:700}
 .dhikr .cnt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:-apple-system,system-ui;font-size:14px;color:var(--muted)}
 .dhikr .cnt b{font-size:22px;color:var(--brand);min-width:60px;text-align:center;border:2px solid var(--brand);border-radius:30px;padding:4px 12px}
+.dhikr .src{font-family:-apple-system,system-ui;font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
 .dhikr.fin{opacity:.45}
 .dhikr.fin .cnt b{border-color:var(--ok);color:var(--ok)}
 .empty{text-align:center;color:var(--muted);padding:24px}
@@ -136,41 +137,14 @@ dialog .in{padding:18px}
 
   <h2>شو بدك ينبهك</h2>
   <div class="card">
-    <label><input type="checkbox" id="aPrayer" style="width:auto"> مواقيت الصلاة</label>
-    <div class="row">
-      <div><label>قبل الأذان بـ (دقيقة)</label><input type="number" id="prayerBefore" min="0" max="60"></div>
-    </div>
     <label><input type="checkbox" id="aMorning" style="width:auto"> أذكار الصباح</label>
-    <label>بعد الفجر بـ (دقيقة)</label><input type="number" id="morningAfter" min="0" max="240">
+    <label>الساعة</label><input type="time" id="morningTime">
     <label><input type="checkbox" id="aEvening" style="width:auto"> أذكار المساء</label>
-    <label>بعد العصر بـ (دقيقة)</label><input type="number" id="eveningAfter" min="0" max="240">
+    <label>الساعة</label><input type="time" id="eveningTime">
     <label><input type="checkbox" id="aSleep" style="width:auto"> أذكار النوم</label>
     <label>قبل وقت النوم بـ (دقيقة)</label><input type="number" id="sleepBefore" min="0" max="120">
     <label>وقت النوم (إذا ما في مهمة «نوم» بجدولك)</label><input type="time" id="sleepTime">
     <label><input type="checkbox" id="aTasks" style="width:auto"> مهامي</label>
-    <button class="btn ghost" onclick="saveSettings()">حفظ</button>
-  </div>
-
-  <h2>مواقيت الصلاة</h2>
-  <div class="card">
-    <div id="ptToday"></div>
-    <label>الموقع</label>
-    <input id="locName">
-    <div class="row">
-      <div><label>خط العرض</label><input id="lat" inputmode="decimal"></div>
-      <div><label>خط الطول</label><input id="lng" inputmode="decimal"></div>
-    </div>
-    <button class="btn ghost" onclick="useGPS()">📍 استعمل موقعي الحالي</button>
-    <label>طريقة الحساب</label>
-    <select id="method">
-      <option value="NorthAmerica">ISNA أمريكا الشمالية</option>
-      <option value="MuslimWorldLeague">رابطة العالم الإسلامي</option>
-      <option value="UmmAlQura">أم القرى</option>
-      <option value="Egyptian">الهيئة المصرية</option>
-      <option value="Turkey">ديانت التركية</option>
-    </select>
-    <label>المذهب (للعصر)</label>
-    <select id="madhab"><option value="Shafi">الجمهور (شافعي/مالكي/حنبلي)</option><option value="Hanafi">حنفي</option></select>
     <button class="btn ghost" onclick="saveSettings()">حفظ</button>
   </div>
 
@@ -213,7 +187,6 @@ dialog .in{padding:18px}
 
 <div class="toast" id="toast"></div>
 
-<script src="adhan.js"></script>
 <script src="adhkar.js"></script>
 <script>
 // ---------- بيانات ----------
@@ -224,11 +197,8 @@ const CATS = {
   sport:{n:"رياضة",c:"#2f8f83",e:"🏃"}, other:{n:"غير",c:"var(--other)",e:"📌"}
 };
 const DAYN = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
-const PRAYERS = [["fajr","الفجر"],["sunrise","الشروق"],["dhuhr","الظهر"],["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]];
 const DEF_SETTINGS = {
-  lat:21.4225, lng:39.8262, locName:"مكة المكرمة (غيّرها لموقعك)",
-  method:"NorthAmerica", madhab:"Shafi",
-  aPrayer:true, prayerBefore:0, aMorning:true, morningAfter:20, aEvening:true, eveningAfter:15,
+  aMorning:true, morningTime:"04:15", aEvening:true, eveningTime:"16:50",
   aSleep:true, sleepBefore:10, sleepTime:"23:00", aTasks:true
 };
 const store = {
@@ -269,15 +239,6 @@ const uid = () => Math.random().toString(36).slice(2,10);
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),2200); }
 const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-// ---------- مواقيت الصلاة ----------
-function prayerTimes(day){
-  const coords = new adhan.Coordinates(+S.lat, +S.lng);
-  const p = adhan.CalculationMethod[S.method]();
-  p.madhab = S.madhab==="Hanafi" ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
-  p.highLatitudeRule = adhan.HighLatitudeRule.recommended(coords);
-  return new adhan.PrayerTimes(coords, day, p);
-}
-
 // ---------- أحداث يوم معيّن ----------
 function tasksOn(day){
   const key = ymd(day), dow = day.getDay();
@@ -289,10 +250,8 @@ function sleepTimeOn(day){
 }
 function eventsOn(day){
   const ev = [];
-  const pt = prayerTimes(day);
-  for (const [k,n] of PRAYERS) ev.push({kind:"prayer", id:"p-"+k, title: (k==="dhuhr"&&day.getDay()===5)?"الجمعة":n, start: pt[k], info: k==="sunrise"});
-  if (S.aMorning) ev.push({kind:"dhikr", id:"d-morning", title:"أذكار الصباح", start:addMin(pt.fajr, +S.morningAfter), dk:"morning"});
-  if (S.aEvening) ev.push({kind:"dhikr", id:"d-evening", title:"أذكار المساء", start:addMin(pt.asr, +S.eveningAfter), dk:"evening"});
+  if (S.aMorning) ev.push({kind:"dhikr", id:"d-morning", title:"أذكار الصباح", start:atTime(day, S.morningTime), dk:"morning"});
+  if (S.aEvening) ev.push({kind:"dhikr", id:"d-evening", title:"أذكار المساء", start:atTime(day, S.eveningTime), dk:"evening"});
   if (S.aSleep) ev.push({kind:"dhikr", id:"d-sleep", title:"أذكار النوم", start:addMin(sleepTimeOn(day), -S.sleepBefore), dk:"sleep"});
   for (const t of tasksOn(day)) {
     const s = atTime(day,t.start); let e = t.end ? atTime(day,t.end) : null;
@@ -312,14 +271,13 @@ function renderToday(){
   const done = DONE[key]||[];
   let html = "";
   for (const e of ev){
-    const end = e.end || addMin(e.start, e.kind==="prayer"?20:15);
+    const end = e.end || addMin(e.start, 15);
     const past = end < now, isNow = e.start<=now && now<end;
-    let color = e.kind==="prayer" ? "var(--prayer)" : e.kind==="dhikr" ? "var(--dhikr)" : CATS[e.cat]?.c;
+    let color = e.kind==="dhikr" ? "var(--dhikr)" : CATS[e.cat]?.c;
     let meta = "", right = "";
-    if (e.kind==="prayer") meta = e.info ? "شروق الشمس" : "🕌 صلاة";
     if (e.kind==="dhikr") { meta = "📿 اكبس لتقرأ"; }
     if (e.kind==="task") { const c=CATS[e.cat]||CATS.other; meta = `${c.e} ${c.n}` + (e.end?` · لـ ${hm(e.end)}`:"") + (e.note?` · ${esc(e.note)}`:""); }
-    const checkable = e.kind==="task" || (e.kind==="prayer" && !e.info) || e.kind==="dhikr";
+    const checkable = e.kind==="task" || e.kind==="dhikr";
     const isDone = done.includes(e.id);
     if (checkable) right = `<button class="chk ${isDone?"on":""}" onclick="event.stopPropagation();toggleDone('${key}','${e.id}')">${isDone?"✓":""}</button>`;
     const click = e.kind==="dhikr" ? `onclick="go('adhkar');showAdhkar('${e.dk}')"` : e.kind==="task" ? `onclick="openTask('${e.id}')"` : "";
@@ -353,7 +311,7 @@ function toggleDone(key,id){
 function shiftDay(n){ dayOffset+=n; renderToday(); }
 function renderNext(){
   const now = new Date();
-  let all = [...eventsOn(startOfDay(now)), ...eventsOn(startOfDay(addMin(now,1440)))].filter(e=>e.start>now && !e.info);
+  let all = [...eventsOn(startOfDay(now)), ...eventsOn(startOfDay(addMin(now,1440)))].filter(e=>e.start>now);
   const n = all[0]; if(!n){ $("next").innerHTML=""; return; }
   const diff = Math.max(0, Math.round((n.start-now)/60000));
   const h = Math.floor(diff/60), m = diff%60;
@@ -415,9 +373,24 @@ function delTask(){
 let adhkarCount = {};
 function showAdhkar(k){
   const a = ADHKAR[k]; adhkarCount = {};
-  $("adhkarView").innerHTML = `<h2>${a.title}</h2>` + a.items.map((x,i)=>`<div class="dhikr" id="dh${i}" onclick="tapDhikr(${i},${x.c})">${x.n?`<div class="n">${x.n}</div>`:""}${esc(x.t)}
+  $("adhkarView").innerHTML = `<h2>${a.title}</h2><p class="muted" style="margin:-4px 18px 10px">المصدر: كتاب «حصن المسلم» للشيخ سعيد بن وهف القحطاني، مع تخريج كل ذكر.</p>` + a.items.map((x,i)=>`<div class="dhikr" id="dh${i}" onclick="tapDhikr(${i},${x.c})">${x.n?`<div class="n">${x.n}</div>`:""}${fmtDhikr(x.t)}
+    ${x.note?`<div class="src">${esc(x.note)}</div>`:""}<div class="src">📚 ${esc(x.s)}</div>
     <div class="cnt"><span>${x.c>1?`${x.c} مرات · اكبس عالنص للعدّ`:"مرة وحدة · اكبس لما تخلص"}</span><b id="c${i}">0/${x.c}</b></div></div>`).join("") + `<div style="height:10px"></div>`;
   $("adhkarView").scrollIntoView({behavior:"smooth"});
+}
+function fmtDhikr(t){
+  // آيات القرآن بين { } في المصدر: نعرضها بين القوسين القرآنيين مع رقم كل آية
+  const ar = n => String(n).replace(/\d/g, d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+  return esc(t).replace(/\{([^}]*)\}/g, (m,q)=>{
+    q = q.trim();
+    const verses = q.split(/\s*\*\s*/);
+    let n = 1;
+    const bare = q.replace(/[\u064B-\u0652\u0670\u0640]/g,"");
+    if (bare.startsWith("اللّه لا إله".replace(/[\u064B-\u0652]/g,"")) || bare.startsWith("الله لا إله")) n = 255;
+    else if (bare.startsWith("آمن الرسول")) n = 285;
+    else if (verses.length===1) return " ﴿"+q+"﴾ ";
+    return " " + verses.map((v,i)=>v+" ﴿"+ar(n+i)+"﴾").join(" ") + " ";
+  });
 }
 function tapDhikr(i,c){
   const v = Math.min(c,(adhkarCount[i]||0)+1); adhkarCount[i]=v;
@@ -427,28 +400,18 @@ function tapDhikr(i,c){
 }
 
 // ---------- الإعدادات ----------
-const SET_FIELDS = ["lat","lng","locName","method","madhab","prayerBefore","morningAfter","eveningAfter","sleepBefore","sleepTime"];
-const SET_CHECKS = ["aPrayer","aMorning","aEvening","aSleep","aTasks"];
+const SET_FIELDS = ["morningTime","eveningTime","sleepBefore","sleepTime"];
+const SET_CHECKS = ["aMorning","aEvening","aSleep","aTasks"];
 function loadSettingsUI(){
   for (const f of SET_FIELDS) $(f).value = S[f];
   for (const f of SET_CHECKS) $(f).checked = !!S[f];
-  const pt = prayerTimes(startOfDay(new Date()));
-  $("ptToday").innerHTML = `<div class="muted" style="margin-bottom:4px">مواقيت اليوم:</div>` + PRAYERS.map(([k,n])=>`<div class="pt"><span>${n}</span><b>${hm(pt[k])}</b></div>`).join("");
 }
 function saveSettings(){
   for (const f of SET_FIELDS) S[f] = $(f).value;
   for (const f of SET_CHECKS) S[f] = $(f).checked;
-  for (const f of ["lat","lng","prayerBefore","morningAfter","eveningAfter","sleepBefore"]) S[f] = +S[f];
+  for (const f of ["sleepBefore"]) S[f] = +S[f];
   store.set("settings",S); loadSettingsUI(); renderToday(); toast("انحفظت الإعدادات ✓");
 }
-function useGPS(){
-  if (!navigator.geolocation) return toast("الموقع مش متاح");
-  navigator.geolocation.getCurrentPosition(p=>{
-    $("lat").value = p.coords.latitude.toFixed(4); $("lng").value = p.coords.longitude.toFixed(4); $("locName").value="موقعي الحالي";
-    saveSettings();
-  }, ()=>toast("ما قدرت آخد الموقع، اسمح للتطبيق من الإعدادات"));
-}
-
 // ---------- ملف التقويم (ICS) ----------
 function icsDate(d){ return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""); }
 function icsEsc(s){ return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
@@ -470,8 +433,6 @@ function buildICS(nDays){
   for (let i=0;i<nDays;i++){
     const day = startOfDay(addMin(today, i*1440+60)); const key = ymd(day);
     for (const e of eventsOn(day)){
-      if (e.info) continue;
-      if (e.kind==="prayer" && S.aPrayer){ L.push(...vevent(`${key}-${e.id}`, `🕌 ${e.title}`, e.start, 15, +S.prayerBefore, "حان وقت صلاة "+e.title)); count++; }
       if (e.kind==="dhikr"){ L.push(...vevent(`${key}-${e.id}`, `📿 ${e.title}`, e.start, 15, 0, "افتح تطبيق إنجاز واقرأ "+e.title)); count++; }
       if (e.kind==="task" && S.aTasks){
         const c = CATS[e.cat]||CATS.other;
